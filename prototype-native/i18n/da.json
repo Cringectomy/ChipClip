@@ -3187,7 +3187,9 @@
   "takes a screenshot": "tager et skærmbillede",
   "{} now {}": "{}: {}",
   "{} now {} and {}": "{}: {} og {}",
-  "{} now {}, {} and {}": "{}: {}, {} og {}"
+  "{} now {}, {} and {}": "{}: {}, {} og {}",
+  "No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "Ingen lyd overhovedet fra mikrofonen. Hvis Discord kan høre den, så installer lyddriveren fra din pc- eller bundkortproducent.",
+  "× No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "× Ingen lyd overhovedet fra mikrofonen. Hvis Discord kan høre den, så installer lyddriveren fra din pc- eller bundkortproducent."
  },
  "version": 39
 }

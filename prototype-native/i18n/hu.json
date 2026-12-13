@@ -3143,7 +3143,9 @@
   "takes a screenshot": "képernyőképet készít",
   "{} now {}": "{} mostantól {}",
   "{} now {} and {}": "{} mostantól {} és {}",
-  "{} now {}, {} and {}": "{} mostantól {}, {} és {}"
+  "{} now {}, {} and {}": "{} mostantól {}, {} és {}",
+  "No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "A mikrofonból egyáltalán nem jön hang. Ha a Discord hallja, telepítsd a hangkártya-illesztőt a géped vagy az alaplapod gyártójától.",
+  "× No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "× A mikrofonból egyáltalán nem jön hang. Ha a Discord hallja, telepítsd a hangkártya-illesztőt a géped vagy az alaplapod gyártójától."
  },
  "version": 22
 }

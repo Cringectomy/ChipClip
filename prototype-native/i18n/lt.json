@@ -3187,7 +3187,9 @@
   "takes a screenshot": "padaro ekrano nuotrauką",
   "{} now {}": "{} dabar {}",
   "{} now {} and {}": "{} dabar {} ir {}",
-  "{} now {}, {} and {}": "{} dabar {}, {} ir {}"
+  "{} now {}, {} and {}": "{} dabar {}, {} ir {}",
+  "No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "Iš mikrofono negaunama jokio garso. Jei Discord jį girdi, įdiekite garso tvarkyklę iš kompiuterio ar pagrindinės plokštės gamintojo.",
+  "× No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "× Iš mikrofono negaunama jokio garso. Jei Discord jį girdi, įdiekite garso tvarkyklę iš kompiuterio ar pagrindinės plokštės gamintojo."
  },
  "version": 41
 }

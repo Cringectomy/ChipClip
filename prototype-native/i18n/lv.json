@@ -3187,7 +3187,9 @@
   "takes a screenshot": "uzņem ekrānuzņēmumu",
   "{} now {}": "{} tagad {}",
   "{} now {} and {}": "{} tagad {} un {}",
-  "{} now {}, {} and {}": "{} tagad {}, {} un {}"
+  "{} now {}, {} and {}": "{} tagad {}, {} un {}",
+  "No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "No mikrofona nenāk nekāda skaņa. Ja Discord to dzird, instalējiet skaņas draiveri no datora vai mātesplates ražotāja.",
+  "× No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "× No mikrofona nenāk nekāda skaņa. Ja Discord to dzird, instalējiet skaņas draiveri no datora vai mātesplates ražotāja."
  },
  "version": 40
 }

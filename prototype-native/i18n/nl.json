@@ -3187,7 +3187,9 @@
   "takes a screenshot": "maakt een screenshot",
   "{} now {}": "{}: {}",
   "{} now {} and {}": "{}: {} en {}",
-  "{} now {}, {} and {}": "{}: {}, {} en {}"
+  "{} now {}, {} and {}": "{}: {}, {} en {}",
+  "No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "Er komt helemaal geen geluid van de microfoon. Hoort Discord hem wel, installeer dan de geluidsdriver van de maker van je pc of moederbord.",
+  "× No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "× Er komt helemaal geen geluid van de microfoon. Hoort Discord hem wel, installeer dan de geluidsdriver van de maker van je pc of moederbord."
  },
  "version": 39
 }

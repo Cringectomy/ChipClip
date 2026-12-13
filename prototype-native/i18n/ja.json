@@ -3187,7 +3187,9 @@
   "takes a screenshot": "スクリーンショットを撮影",
   "{} now {}": "{}：{}",
   "{} now {} and {}": "{}：{}・{}",
-  "{} now {}, {} and {}": "{}：{}・{}・{}"
+  "{} now {}, {} and {}": "{}：{}・{}・{}",
+  "No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "マイクからまったく音が来ていません。Discord では聞こえる場合は、PC またはマザーボードのメーカーのサウンドドライバーを入れてください。",
+  "× No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "× マイクからまったく音が来ていません。Discord では聞こえる場合は、PC またはマザーボードのメーカーのサウンドドライバーを入れてください。"
  },
  "version": 40
 }

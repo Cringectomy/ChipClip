@@ -3,6 +3,18 @@
 Everything that changed in Echo, newest first. Each section is one published version (or a group of small
 internal builds). Release builds since the open-source switch come from this repository's GitHub Actions.
 
+## 2.0.53 - 13 Dec
+### Fixed
+- Windows: each frame in a clip now plays at the moment it was on screen, so clips should no longer slow down and speed up again when a game keeps the graphics card busy
+- Windows: the clip sound stays in time with the picture when Echo gets fewer frames for a while (it could end up as much as 1 second late)
+- Long clips (like 5 minutes) are as long as their key again on a busy graphics card - a 5-minute clip could come out over 6 minutes long, and the recording started over after it
+- Linux: Echo records your main monitor (it could record another one on PCs with two or more), and Settings > Quality > Monitor lists your monitors so you can pick one
+- Settings > Hotkeys takes numpad keys as themselves: Numpad * was saved as the 8 on the main keyboard. The numpad's keys show as "Num *", "Num 7" and so on
+- Free up space on this PC: the clip stays where it is in the list and turns into its cloud card, instead of vanishing for a moment and coming back
+- Home: the L key opens the share link box under the Share link button, like a click, instead of in the middle of the clip
+### Changed
+- Windows: when the mic test or the self-test gets no sound at all from the mic, it says to install the sound driver from your PC or motherboard maker (Windows' own driver can give Echo a silent mic while Discord hears it)
+
 ## 2.0.52 - 11 Dec
 ### New
 - One key for two jobs: a clip key can also take a screenshot, add a bookmark or start / stop recording - set the same key (or mouse button) for both in Settings > Hotkeys and one press does both. Two clip keys still swap

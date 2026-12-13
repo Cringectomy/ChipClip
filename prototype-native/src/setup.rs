@@ -521,6 +521,9 @@ fn mic_done(res: Result<f64, String>) {
     let Some(store) = STORE.with(|s| s.borrow().clone()) else { return };
     store.borrow_mut().mic_test = match res {
         Ok(db) if db > -45.0 => format!("✓ Your mic works (loudest {db:.0} dB)."),
+        // 11 Dec 2026 (ticket): not a sound at all while Discord heard the mic - Windows' generic sound driver; a new
+        // driver fixed it
+        Ok(db) if cfg!(windows) && db <= -90.0 => "× No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.".to_string(),
         Ok(db) => format!("× Almost silent (loudest {db:.0} dB) - is the mic muted, or is it another device?"),
         Err(e) => format!("× Couldn't record from the mic: {}", e.chars().take(140).collect::<String>()),
     };

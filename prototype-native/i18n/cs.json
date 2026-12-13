@@ -3108,7 +3108,9 @@
   "takes a screenshot": "pořídí snímek obrazovky",
   "{} now {}": "{} teď {}",
   "{} now {} and {}": "{} teď {} a {}",
-  "{} now {}, {} and {}": "{} teď {}, {} a {}"
+  "{} now {}, {} and {}": "{} teď {}, {} a {}",
+  "No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "Z mikrofonu nejde vůbec žádný zvuk. Pokud ho Discord slyší, nainstalujte zvukový ovladač od výrobce počítače nebo základní desky.",
+  "× No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "× Z mikrofonu nejde vůbec žádný zvuk. Pokud ho Discord slyší, nainstalujte zvukový ovladač od výrobce počítače nebo základní desky."
  },
  "version": 3
 }

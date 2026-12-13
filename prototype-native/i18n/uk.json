@@ -3187,7 +3187,9 @@
   "takes a screenshot": "робить знімок екрана",
   "{} now {}": "{} тепер {}",
   "{} now {} and {}": "{} тепер {} і {}",
-  "{} now {}, {} and {}": "{} тепер {}, {} і {}"
+  "{} now {}, {} and {}": "{} тепер {}, {} і {}",
+  "No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "З мікрофона зовсім немає звуку. Якщо Discord його чує, встановіть звуковий драйвер від виробника ПК або материнської плати.",
+  "× No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "× З мікрофона зовсім немає звуку. Якщо Discord його чує, встановіть звуковий драйвер від виробника ПК або материнської плати."
  },
  "version": 39
 }

@@ -3187,7 +3187,9 @@
   "takes a screenshot": "ekran görüntüsü alır",
   "{} now {}": "{} artık {}",
   "{} now {} and {}": "{} artık {} ve {}",
-  "{} now {}, {} and {}": "{} artık {}, {} ve {}"
+  "{} now {}, {} and {}": "{} artık {}, {} ve {}",
+  "No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "Mikrofondan hiç ses gelmiyor. Discord duyuyorsa, bilgisayarının veya anakartının üreticisinin ses sürücüsünü yükle.",
+  "× No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "× Mikrofondan hiç ses gelmiyor. Discord duyuyorsa, bilgisayarının veya anakartının üreticisinin ses sürücüsünü yükle."
  },
  "version": 39
 }

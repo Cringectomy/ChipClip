@@ -35,6 +35,7 @@ fn gpu_opts(cfg: &Settings, window: isize) -> crate::gpucap::Opts {
         smart_quality: cfg.smart_quality,
         rc: cfg.rc.clone(),
         cursor: cfg.capture_cursor && !(window != 0 && window == vr),
+        timed: false,
     }
 }
 
@@ -80,12 +81,72 @@ fn raw_args(name: &str, w: u32, h: u32) -> Vec<String> {
 }
 
 
-/// Timestamps for the Windows video pipe (see gpu_input): one frame after the previous one, pulled only 0.5 % towards
-/// the arrival time and at most 1 s from it; a frame with no arrival time is just one frame later. The frame step is
-/// 1/fps, unless the clip's own average from its first frame (after 5 s) is more than 3 % off it - a PC that can't
-/// feed the full frame rate then still gets even steps instead of a gap every few frames.
+/// Timestamps for the Windows video pipe (see gpu_input): one step after the previous frame, never more than 1 s from
+/// the arrival time; a frame with no arrival time is just one step later. The step is learnt as it goes (ffmpeg's
+/// st/ld keep it between frames): each arrival that lands later or earlier than the step put it moves the step a
+/// little (B) and the frame a little more (A). Short bunches (an encoder holding frames back for half a second) even
+/// out, a pace that LASTS is followed within seconds.
+/// 12 Dec 2026: the step used to be 1/fps or the average since the recorder started, with a fixed 0.5 % pull. A
+/// graphics card kept full by the game (GTX 1660 Super in Rust) fed 28-50 frames a second for minutes; the picture's
+/// times then ran the full 1 s ahead of its arrival, so the sound was up to 1 s late in clips (a player's report; it
+/// had been right on 4 Dec, before even steps came in on 5 Dec). Simulated with real ffmpeg (tests below): a minute at
+/// 35 a second 1.0 s -> 0.004 s off once caught up, catch-up bursts 0.51 -> 0.19 s on average, an encoder start-up
+/// 0.18 -> 0.002 s, a steady 60 exact as before, the 0.6 s bunches still even (steps 10-21 ms).
 #[cfg_attr(not(windows), allow(dead_code))]
 fn steady_ts(fps: u32) -> String {
+    if TS_LEARN_OFF.load(Ordering::Relaxed) {
+        return steady_ts_fixed(fps);
+    }
+    const A: &str = "0.012";
+    const B: &str = "0.00006";
+    let d0 = format!("1/({}*TB)", fps.max(1));
+    let s = format!("if(ld(0)\\,ld(0)\\,{d0})");
+    let e = format!("(PTS-PREV_OUTPTS-{s})");
+    // learnt after the frame's own time is worked out (ffmpeg works an expression out left to right)
+    let learn = format!("st(0\\,clip({s}+{B}*{e}\\,{d0}/2\\,2*{d0}))");
+    let x = format!("if(eq(PREV_OUTPTS\\,NOPTS)\\,PTS\\,if(eq(PTS\\,NOPTS)\\,PREV_OUTPTS+{s}\\,\
+        max(PREV_OUTPTS+1\\,clip(PREV_OUTPTS+{s}+{A}*{e}+0*{learn}\\,PTS-1/TB\\,PTS+1/TB))))");
+    format!("setts=pts={x}:dts={x}")
+}
+
+/// The server switch `off:ts_learn` (set by the app from its switches before the recorder starts): the rule from
+/// before 12 Dec 2026 instead of the learnt step, in case the new one misbehaves on some card.
+pub static TS_LEARN_OFF: AtomicBool = AtomicBool::new(false);
+
+/// The server switch `off:capture_times`: the Windows video pipe goes back to the bare stream stamped on arrival and
+/// evened out by steady_ts, instead of each frame's own time (framepipe.rs, 12 Dec 2026).
+pub static CAPTURE_TIMES_OFF: AtomicBool = AtomicBool::new(false);
+
+/// ffmpeg quit on the timed input once in this run of Echo: the bare stream until Echo restarts
+static TIMED_FAILED: AtomicBool = AtomicBool::new(false);
+
+/// Windows: does the gpu pipe carry each frame's own time (framepipe.rs)? Not with `off:capture_times`, not after ffmpeg
+/// quit on it in this run, and not with an ffmpeg that can't read it (checked once, logged).
+#[cfg_attr(not(windows), allow(dead_code))]
+fn timed_pipe(codec: &str) -> bool {
+    static LISTS: std::sync::OnceLock<(String, String)> = std::sync::OnceLock::new();
+    if CAPTURE_TIMES_OFF.load(Ordering::Relaxed) || TIMED_FAILED.load(Ordering::Relaxed) {
+        return false;
+    }
+    let (dem, dec) = LISTS.get_or_init(|| {
+        let list = |what: &str| ffmpeg().args(["-hide_banner", what]).stdout(Stdio::piped()).stderr(Stdio::null()).output()
+            .map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default();
+        (list("-demuxers"), list("-decoders"))
+    });
+    let ok = crate::framepipe::ffmpeg_reads(dem, dec, codec);
+    if !ok {
+        static SAID: AtomicBool = AtomicBool::new(false);
+        if !SAID.swap(true, Ordering::Relaxed) {
+            log_line(&format!("gpu: this ffmpeg can't read frames with their times ({codec}) - they go as a bare stream"));
+        }
+    }
+    ok
+}
+
+/// The 5 Dec 2026 rule (the switch above): the step is 1/fps, or the average since the first frame when that is more
+/// than 3 % off it (after 5 s), with a fixed 0.5 % pull towards the arrival time.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn steady_ts_fixed(fps: u32) -> String {
     let d0 = format!("1/({}*TB)", fps.max(1));
     let step = |avg: &str| {
         let c = format!("clip({avg}\\,{d0}/2\\,2*{d0})");
@@ -108,7 +169,9 @@ fn gpu_input(i: usize, stop: &Arc<AtomicBool>, cfg: &Settings, window: isize) ->
         }
     };
     let s = stop.clone();
-    let opts = gpu_opts(cfg, window);
+    // 12 Dec 2026: each frame with the time its picture was taken (framepipe.rs); else the bare stream (timed_pipe)
+    let timed = timed_pipe(&cfg.codec);
+    let opts = crate::gpucap::Opts { timed, ..gpu_opts(cfg, window) };
     let fps = cfg.fps;
     std::thread::spawn(move || {
         let began = Instant::now();
@@ -133,9 +196,14 @@ fn gpu_input(i: usize, stop: &Arc<AtomicBool>, cfg: &Settings, window: isize) ->
         // its arrival time - even steps, and on average the same A/V sync as the arrival times. Counting from the first
         // frame instead put the picture late by the encoder's start-up time, and a pull of 5 % a frame followed an
         // encoder that held frames back for up to half a second in a 1.4 s rhythm, so its clips (an RX 580 and an
-        // RTX 4060) still had a gap or a doubled frame every few frames for half of the time.
+        // RTX 4060) still had a gap or a doubled frame every few frames for half of the time. Since 12 Dec 2026 the
+        // step itself is learnt too, so a card that feeds fewer frames for minutes keeps the sound in time (steady_ts).
         "-bsf:v".into(), steady_ts(fps),
     ];
+    if timed {
+        log_line("gpu: frames go to ffmpeg with their picture's time");
+        return Some((crate::framepipe::input_args(&cfg.codec, &name), name));
+    }
     Some((args, name))
 }
 
@@ -210,7 +278,13 @@ fn gpu_input(i: usize, stop: &Arc<AtomicBool>, cfg: &Settings, _window: isize) -
     // instead (KDE/GNOME ask once which screen; "-restore-portal-session" remembers the answer)
     let target: Vec<String> = if crate::linuxutil::in_flatpak() {
         vec!["-w".into(), "portal".into(), "-restore-portal-session".into(), "yes".into()]
-    } else { vec!["-w".into(), "screen".into()] };
+    } else {
+        // 12 Dec 2026: always a named monitor (linuxmon.rs) - "screen" recorded the second monitor on some PCs
+        let mons = crate::linuxmon::list();
+        let w = crate::linuxmon::target(&cfg.monitor, &mons).unwrap_or_else(|| "screen".into());
+        log_line(&format!("gsr: recording monitor {w} (of {})", mons.iter().map(|m| m.name.as_str()).collect::<Vec<_>>().join(", ")));
+        vec!["-w".into(), w]
+    };
     let mut a: Vec<String> = target;
     a.extend::<Vec<String>>(vec![
         "-f".into(), cfg.fps.to_string(), "-k".into(), codec.into(),
@@ -403,7 +477,10 @@ impl Recorder {
             if let Ok(mut f) = ENC_FAILS.lock() { *f = fails.join(" | ").chars().take(900).collect(); }
         };
         if let Ok(mut f) = ENC_FAILS.lock() { f.clear(); }
-        for i in order {
+        let mut next = 0;
+        while next < order.len() {
+            let i = order[next];
+            next += 1;
             let mode = all[i];
             if mode == "gpu" && GPU_NO_PICTURE.load(Ordering::Relaxed) {
                 log_line("gpu: skipped - it gave no picture earlier in this run");
@@ -535,6 +612,7 @@ impl Recorder {
             // the health check restarted it 15 s later, the same mode was picked again, and nothing was ever recorded.
             // So a piped mode also needs its first encoded picture, within 10 s, or the next mode is tried. Windows only:
             // on Linux gpu-screen-recorder writes the pipe and nothing marks its first picture.
+            let timed = cfg!(windows) && mode == "gpu" && pipe_name.is_some() && timed_pipe(&cfg.codec);
             if cfg!(windows) && pipe_name.is_some() && !first_picture_within(&mut child, Duration::from_secs(10)) && matches!(child.try_wait(), Ok(None)) {
                 log_line(&format!("{mode}: no picture from the encoder after 13 s - this mode doesn't work here"));
                 GPU_NO_PICTURE.store(mode == "gpu", Ordering::Relaxed);
@@ -570,6 +648,15 @@ impl Recorder {
             // a moment for ffmpeg's last error lines (and the capture thread's) to reach the log
             std::thread::sleep(Duration::from_millis(if piped { 600 } else { 200 }));
             note_fail(&mut fails, mode, try_pos);
+            // ffmpeg quit on frames with their times (an ffmpeg that reads IVF differently): the same mode again with
+            // the bare stream, before the slower backups (12 Dec 2026);
+            // the encoder gave a picture, so ffmpeg is what refused (a broken encoder isn't helped by the bare stream)
+            if timed && crate::recorder::FIRST_PICTURE.lock().map(|p| p.is_some()).unwrap_or(false) {
+                TIMED_FAILED.store(true, Ordering::Relaxed);
+                log_line("--- gpu mode failed with frame times - trying it again as a bare stream ---");
+                next -= 1;
+                continue;
+            }
             log_line(&format!("--- {mode} mode failed, trying next ---"));
         }
         if GSR_MISSING.swap(false, Ordering::Relaxed) {
@@ -841,6 +928,8 @@ impl Recorder {
             let detail = if silent {
                 match t {
                     1 => "Silent - play some sound while testing".to_string(),
+                    // 11 Dec 2026 (ticket): not a sound at all while Discord heard the mic = Windows' generic sound driver
+                    2 if cfg!(windows) && max <= -90.0 => "No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.".to_string(),
                     2 => "Silent - say something while testing (or check the mic device)".to_string(),
                     0 => "Silent".to_string(),
                     _ => "Silent (fine if that app isn't running / playing)".to_string(),
@@ -994,6 +1083,46 @@ mod ts_tests {
         // framecrc counts in 1/90000 here: one frame = 1500
         let (gaps, doubles) = pts.windows(2).map(|w| w[1] - w[0]).fold((0, 0), |(g, d), s| (g + (s > 2250) as u32, d + (s < 750) as u32));
         assert_eq!((gaps, doubles), (0, 0));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// 30 s at 60 frames a second, then a minute at 35 (a game keeping the graphics card full), then 60 again: the
+    /// picture's times catch up with the arrival times instead of staying up to 1 s ahead of them (the sound late)
+    #[test]
+    fn steady_ts_follows_a_pace_that_lasts() {
+        use std::process::Command;
+        let dir = std::env::temp_dir().join(format!("echo-ts3-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let src = dir.join("slow.ts");
+        let ok = Command::new("ffmpeg").args(["-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=64x36:r=60:d=95", "-c:v", "libx264", "-preset", "ultrafast", "-bf", "0",
+            "-bsf:v", "setts=ts=if(lt(N\\,1800)\\,N/60\\,if(lt(N\\,3900)\\,30+(N-1800)/35\\,90+(N-3900)/60))/TB", "-f", "mpegts"])
+            .arg(&src).status().map(|s| s.success()).unwrap_or(false);
+        if !ok {
+            eprintln!("no ffmpeg with libx264 here - skipped");
+            return;
+        }
+        let times = |bsf: Option<String>| -> Vec<i64> {
+            let mut c = Command::new("ffmpeg");
+            c.args(["-v", "error", "-i"]).arg(&src).args(["-c:v", "copy"]);
+            if let Some(b) = bsf {
+                c.args(["-bsf:v", &b]);
+            }
+            let out = c.args(["-f", "framecrc", "-"]).output().unwrap();
+            String::from_utf8_lossy(&out.stdout).lines().filter(|l| !l.starts_with('#')).filter_map(|l| l.split(',').nth(2)?.trim().parse().ok()).collect()
+        };
+        let (arrived, out) = (times(None), times(Some(super::steady_ts(60))));
+        assert!(arrived.len() >= 5600 && out.len() == arrived.len(), "{} / {}", arrived.len(), out.len());
+        // seconds off the arrival time (framecrc counts in 1/90000 here)
+        let off: Vec<f64> = out.iter().zip(&arrived).map(|(o, a)| ((o - out[0]) - (a - arrived[0])) as f64 / 90000.0).collect();
+        // the last 25 s of the slow minute (before the change: 1.0 s the whole time)
+        let tail = &off[3000..3900];
+        let mean = tail.iter().map(|x| x.abs()).sum::<f64>() / tail.len() as f64;
+        assert!(mean < 0.05, "picture {mean:.3} s off its arrival");
+        // the steady part before it untouched, and never two frames at one time
+        assert!(off[..1800].iter().all(|x| x.abs() < 0.001));
+        let mut sorted = out.clone();
+        sorted.sort();
+        assert!(sorted.windows(2).all(|w| w[1] > w[0]));
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

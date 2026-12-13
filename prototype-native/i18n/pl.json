@@ -3187,7 +3187,9 @@
   "takes a screenshot": "robi zrzut ekranu",
   "{} now {}": "{} teraz {}",
   "{} now {} and {}": "{} teraz {} i {}",
-  "{} now {}, {} and {}": "{} teraz {}, {} i {}"
+  "{} now {}, {} and {}": "{} teraz {}, {} i {}",
+  "No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "Z mikrofonu nie dochodzi żaden dźwięk. Jeśli Discord go słyszy, zainstaluj sterownik dźwięku od producenta komputera lub płyty głównej.",
+  "× No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "× Z mikrofonu nie dochodzi żaden dźwięk. Jeśli Discord go słyszy, zainstaluj sterownik dźwięku od producenta komputera lub płyty głównej."
  },
  "version": 41
 }

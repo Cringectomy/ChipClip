@@ -3187,7 +3187,9 @@
   "takes a screenshot": "chụp màn hình",
   "{} now {}": "{} giờ {}",
   "{} now {} and {}": "{} giờ {} và {}",
-  "{} now {}, {} and {}": "{} giờ {}, {} và {}"
+  "{} now {}, {} and {}": "{} giờ {}, {} và {}",
+  "No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "Micro không có tiếng nào cả. Nếu Discord nghe được, hãy cài driver âm thanh từ hãng máy tính hoặc bo mạch chủ.",
+  "× No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "× Micro không có tiếng nào cả. Nếu Discord nghe được, hãy cài driver âm thanh từ hãng máy tính hoặc bo mạch chủ."
  },
  "version": 36
 }

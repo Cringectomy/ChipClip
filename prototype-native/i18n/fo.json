@@ -3187,7 +3187,9 @@
   "takes a screenshot": "tekur eina skíggjamynd",
   "{} now {}": "{}: {}",
   "{} now {} and {}": "{}: {} og {}",
-  "{} now {}, {} and {}": "{}: {}, {} og {}"
+  "{} now {}, {} and {}": "{}: {}, {} og {}",
+  "No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "Eingin ljóður yvirhøvur frá mikrofoninum. Hoyrir Discord hann, so legg ljóðdrivaran inn frá framleiðaranum av telduni ella móðurborðinum.",
+  "× No sound at all from the mic. If Discord hears it, install the sound driver from your PC or motherboard maker.": "× Eingin ljóður yvirhøvur frá mikrofoninum. Hoyrir Discord hann, so legg ljóðdrivaran inn frá framleiðaranum av telduni ella móðurborðinum."
  },
  "version": 39
 }

@@ -98,6 +98,11 @@
 
   <!-- ci/build.yml adds a <release> for every publish to the public repo's copy of this file (newest first) -->
   <releases>
+    <release version="2.0.53" date="2026-12-13">
+      <description>
+        <p>Windows: every frame in a clip now plays at the moment it was on screen, so clips should stay smooth when a game keeps the graphics card busy; the sound stays in time and long clips are the right length. Linux: Echo records your main monitor, and you can pick another one in Settings &gt; Quality. Numpad keys work as clip keys.</p>
+      </description>
+    </release>
     <release version="2.0.52" date="2026-12-11">
       <description>
         <p>One key for two jobs: give a clip key the same key or mouse button as Screenshot or Record in Settings &gt; Hotkeys, and one press saves a clip and takes a screenshot, or saves a clip and starts recording.</p>
@@ -241,11 +246,6 @@
     <release version="2.0.24" date="2026-11-24">
       <description>
         <p>High-FPS clips no longer freeze, Discord on a headset is in your clips, recording no longer gets stuck after the lock screen, the editor can export just the sound, and lots of smaller fixes.</p>
-      </description>
-    </release>
-    <release version="2.0.11" date="2026-11-17">
-      <description>
-        <p>New: Settings &gt; App Settings &gt; Update channel, for testers.</p>
       </description>
     </release>
   </releases>
