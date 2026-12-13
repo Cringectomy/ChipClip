@@ -3,6 +3,12 @@
 Everything that changed in Echo, newest first. Each section is one published version (or a group of small
 internal builds). Release builds since the open-source switch come from this repository's GitHub Actions.
 
+## 2.0.54 - 13 Dec
+### Fixed
+- Linux: when the screen recorder stops by itself (a graphics driver crash, for example), Echo notices and starts it again. Before, it kept saying it was recording, with sound but no picture, and clips failed
+- Linux: if your graphics driver can't record H.264 (Fedora leaves it out), Echo records with your processor instead (720p, 30 FPS) and says which driver to install for the full quality. Before, no clip could be saved
+- Windows: after a game kept the graphics card very busy, Echo no longer records the same pictures hundreds of times a second to catch up. That made clips bigger, saves slow and the PC busier
+
 ## 2.0.53 - 13 Dec
 ### Fixed
 - Windows: each frame in a clip now plays at the moment it was on screen, so clips should no longer slow down and speed up again when a game keeps the graphics card busy
