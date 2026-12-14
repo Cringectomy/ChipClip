@@ -39,6 +39,7 @@ window.ECHO_SET = {
     ["sl", "Voice chat", "Volume of its own track (Discord, TeamSpeak, Mumble, Teams…)", 80],
     ["sl", "Browsers", "Volume of its own track (Chrome, Brave, Edge, Firefox, Opera)", 70],
     ["sl", "Music apps", "Volume of its own track (Spotify, Apple Music, TIDAL, Deezer, VLC…)", 35],
+    ["btn", "Add an app", "Put an app Echo doesn't know on the Music, Voice chat or Browsers track", "Add"],
   ], "Clips also store Mic and each app as separate tracks - press U in the editor to split them. Any microphone works (it's resampled automatically)."],
   games: ["Games", "Choose per game whether Echo records it and gives it its own folder. Games show up here after you've played them with Echo running.", [
     ["When to record"],

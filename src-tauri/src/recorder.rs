@@ -62,9 +62,12 @@ pub use games::*;
 #[path = "recorder/mygames.rs"]
 mod mygames;
 pub use mygames::{open_programs, program_key, Program};
+#[path = "recorder/myapps.rs"] mod myapps; pub use myapps::apps_playing; // apps put on a sound track by hand (Settings > Audio)
 // the Record while it runs (video aside, sound encoded as it goes), saving it, and saving one cut off by a crash
 #[path = "recorder/recfeed.rs"]
 mod recfeed;
+#[path = "recorder/av1mend.rs"]
+mod av1mend;
 // an MP4's video codec read from its headers (no ffprobe), e.g. "is this clip AV1 already?"
 #[path = "recorder/mp4box.rs"]
 mod mp4box;

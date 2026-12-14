@@ -3,6 +3,30 @@
 Everything that changed in Echo, newest first. Each section is one published version (or a group of small
 internal builds). Release builds since the open-source switch come from this repository's GitHub Actions.
 
+## 2.0.55 - 14 Dec
+### New
+- Put any app on the Music, Voice chat or Browsers track yourself: Settings > Audio > Add an app lists what's playing sound right now. For players and voice apps Echo doesn't know, or a browser you only use for music
+- The music player Sonora is on the Music track by itself
+### Fixed
+- Windows, AV1: no clip and no recording could be saved in 2.0.53 and 2.0.54. They save again, and a long recording (Record) that failed this way is saved by itself the next time Echo starts
+- Linux, NVIDIA: when the driver is older than the system's FFmpeg needs, Echo now says so and what helps, instead of telling you to install a VAAPI driver
+- Clips could have an uneven step every 2 seconds, most at 30 or 60 FPS. Frames now come evenly from start to end
+- The window no longer freezes for a moment when you click Continue with Discord
+- Linux: more apps are found by the name of their sound (apps that play through ALSA), so they land on their own track
+- Linux Mint and other Cinnamon, MATE or Xfce desktops: Echo's Flatpak no longer stays on "Starting…" for ever. These desktops don't let Flatpak apps record the screen, so Echo says that now and points to the AppImage
+- Settings > Audio says so when an app turned down to 0 is still in your clips, and how to leave it out
+
+## Echo Cloud - 14 Dec
+### New
+- Share pages say how the clip was recorded: resolution, FPS and bitrate. Links you already have only show the resolution
+### Fixed
+- Share pages: a title with [square brackets] in it no longer gets a red dashed line around it
+- Profile pages: the follower count lines up with the views and clips beside it
+
+## Echo Cloud - 13 Dec
+### Fixed
+- Signing in with Discord no longer says "This sign-in has run out" while your account is still being made. It works in every version, no update needed
+
 ## 2.0.54 - 13 Dec
 ### Fixed
 - Linux: when the screen recorder stops by itself (a graphics driver crash, for example), Echo notices and starts it again. Before, it kept saying it was recording, with sound but no picture, and clips failed

@@ -98,6 +98,11 @@
 
   <!-- ci/build.yml adds a <release> for every publish to the public repo's copy of this file (newest first) -->
   <releases>
+    <release version="2.0.55" date="2026-12-14">
+      <description>
+        <p>Windows: clips and recordings made in AV1 save again (they couldn't in 2.0.53 and 2.0.54), and long recordings that failed because of it are saved by themselves when Echo starts. New: Settings &gt; Audio &gt; Add an app puts any app on the music, voice chat or browser sound track. Clips play evenly from start to end, without a small uneven step every 2 seconds. Linux: the Flatpak no longer stays on "Starting…" on Mint, Cinnamon, MATE and Xfce, and tells you to use the AppImage there.</p>
+      </description>
+    </release>
     <release version="2.0.54" date="2026-12-13">
       <description>
         <p>Linux: Echo notices when the screen recorder stops (a graphics driver crash, for example) and starts it again, and on systems whose graphics driver can't record H.264, like Fedora, it records with your processor and tells you which driver to install. Windows: after a game kept the graphics card very busy, Echo no longer fills clips with repeated pictures, so clips are smaller and save faster.</p>
@@ -241,11 +246,6 @@
     <release version="2.0.26" date="2026-11-26">
       <description>
         <p>Linux: Echo now uses much less memory while it records in the background.</p>
-      </description>
-    </release>
-    <release version="2.0.25" date="2026-11-25">
-      <description>
-        <p>Linux: Echo started with your PC stays in the tray, no more empty Echo button in the taskbar.</p>
       </description>
     </release>
   </releases>

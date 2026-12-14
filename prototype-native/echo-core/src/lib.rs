@@ -56,6 +56,9 @@ pub mod keyring_linux;
 #[cfg(target_os = "linux")]
 #[path = "../../../src-tauri/src/linuxutil.rs"]
 pub mod linuxutil;
+#[cfg(target_os = "linux")]
+#[path = "../../../src-tauri/src/screenshare.rs"]
+pub mod screenshare; // can this desktop hand the Flatpak the screen (Cinnamon, MATE and Xfce can't)
 #[path = "../../../src-tauri/src/linuxmon.rs"]
 pub mod linuxmon; // which monitor gpu-screen-recorder records, and the Settings list on Linux; tests run everywhere
 #[path = "../../../src-tauri/src/gsrwatch.rs"]

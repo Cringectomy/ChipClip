@@ -494,6 +494,8 @@ impl Recorder {
         if v.is_empty() && raw.is_empty() {
             return Err("nothing was recorded".into());
         }
+        // AV1 pieces 2.0.53 / 2.0.54 wrote without a readable picture
+        av1mend::mend_all(&raw);
         // whole pieces: the first ones may have fewer sound tracks (see the encoded path's restart) - left out
         if v.is_empty() && !raw.is_empty() {
             let sound = |p: &PathBuf| hidden("ffprobe").args(["-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0"]).arg(p)
