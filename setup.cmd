@@ -44,7 +44,7 @@ copy /y libmpv-2.dll "%~dp0prototype-native\libmpv-2.dll" >nul || goto fail
 
 :done
 echo.
-echo Done. Close this window, open a NEW cmd window, and run build.cmd (it builds and starts prototype-native\EchoProto.exe)
+echo Done. Close this window, open a NEW cmd window, and run build.cmd (it builds and starts prototype-native\ChipClip.exe)
 pause
 exit /b 0
 

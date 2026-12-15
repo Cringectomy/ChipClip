@@ -1,5 +1,5 @@
 #!/bin/bash
-# Echo - Linux build (Nobara/Fedora). Run: bash build.sh
+# ChipClip - Linux build (Nobara/Fedora). Run: bash build.sh
 # 2.0.0 (10 Nov 2026): builds the native app (prototype-native: Slint + mpv) - the only Echo now (no Tauri build).
 cd "$(dirname "$0")"
 [ -f "$HOME/.cargo/env" ] && source "$HOME/.cargo/env"
@@ -14,11 +14,11 @@ command -v ffmpeg >/dev/null || missing="$missing ffmpeg-free"
 # speech recognition for auto captions (optional - the build goes on without it)
 command -v whisper-cli >/dev/null || command -v whisper-cpp >/dev/null || rpm -q whisper-cpp >/dev/null 2>&1 || { echo "Installing whisper-cpp (auto captions)..."; sudo dnf install -y whisper-cpp || echo "(whisper-cpp not available - captions won't work until it's installed)"; }
 (cd prototype-native && cargo build --release) || { echo "BUILD FAILED - the errors are above"; exit 1; }
-bin=prototype-native/target/release/echo-native-proto
+bin=prototype-native/target/release/ChipClip
 pkill -x Echo 2>/dev/null; pkill -x echo 2>/dev/null
 # the installed AppImage runs as "AppRun" / "Echo.AppImage", not "Echo" (10 Dec 2026: it stayed and the dev copy only handed over to it)
 pkill -xf "$HOME/Applications/Echo\.AppImage( .*)?" 2>/dev/null; sleep 2
-cp "$bin" ./Echo || exit 1
+cp "$bin" ./ChipClip || exit 1
 # app menu entry + icon (Wayland shows the window/taskbar icon from the .desktop file). The window's Wayland app_id /
 # X11 class is "link.echoclip.Echo" (popup.rs; Echo itself writes link.echoclip.Echo.desktop) -> StartupWMClass finds the icon.
 mkdir -p ~/.local/share/applications ~/.local/share/icons/hicolor/256x256/apps
@@ -30,9 +30,9 @@ for id in echo-dev echo; do
   cat > ~/.local/share/applications/$id.desktop <<EOF
 [Desktop Entry]
 Type=Application
-Name=Echo (Dev)
+Name=ChipClip (Dev)
 Comment=Your own build from this folder
-Exec=$PWD/Echo
+Exec=$PWD/ChipClip
 Path=$PWD
 Icon=echo-clips
 Terminal=false
@@ -42,4 +42,4 @@ NoDisplay=$nd
 EOF
 done
 update-desktop-database ~/.local/share/applications 2>/dev/null
-echo "Done: run ./Echo (or open Echo from the app menu)"
+echo "Done: run ./ChipClip (or open ChipClip from the app menu)"

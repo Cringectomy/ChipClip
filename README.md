@@ -1,80 +1,60 @@
-# Echo
+# ChipClip
 
-**A free, open-source game clipping app for Windows and Linux - a lighter Medal / ShadowPlay alternative.** Echo keeps the last few minutes of your game in a replay buffer. Press one key and that moment becomes a clip, ready to trim, caption and share with a link that plays in Discord. The same library, editor and share links on both systems. No ads, no account needed.
+**A free, fully offline game clipping app for Windows and Linux.** ChipClip keeps the last few minutes of your game in a replay buffer. Press one key and that moment becomes a clip, ready to trim, caption and copy into a chat.
 
-Website and downloads: **https://echoclip.link**
+ChipClip never connects to the internet. It has no account, no cloud, no share links, no update checks and no telemetry. Your clips stay on your PC.
 
-![Echo's clip library: clips sorted by game, with folders, favourites and cloud backup](cloud/site/screenshots/library.png)
+ChipClip is a fork of [Echo](https://github.com/Resister0/echoclip) by Resister0, used under the GPL-3.0. The online parts were removed and the app was renamed. See [CHIPCLIP-CHANGES.md](CHIPCLIP-CHANGES.md) for the list of changes.
 
-## Why Echo
+## Features
 
-- **Light**: a native app written in Rust with [Slint](https://slint.dev), no Electron and no web view. ~81 MB of memory while it records in the background and about 1% CPU on gaming PCs with their own graphics card (players' PCs, 30 days; about 3-4% on built-in graphics).
-- **GPU recording**: records with your graphics card's encoder (NVIDIA, AMD or Intel), so games keep running smoothly. On Linux it uses gpu-screen-recorder and works on Wayland.
-- **Share links**: share a link that plays inside Discord (Echo Cloud, 5 GB free), or copy a clip straight into a chat, automatically shrunk to Discord's upload limit.
-- **Auto-clips**: off until you switch them on. Counter-Strike 2, Dota 2, Rocket League, Minecraft (Java) and Steam achievements save a clip by themselves on kills, goals and other big moments. Echo uses what the game reports itself and never reads its memory or screen.
+- **Light**: a native app written in Rust with [Slint](https://slint.dev). No Electron and no web view.
+- **GPU recording** with your graphics card's encoder (NVIDIA, AMD or Intel). On Linux it uses gpu-screen-recorder and works on Wayland.
+- **Copy for Discord**: copies a clip to paste into a chat. It is shrunk to Discord's upload limit first, all on your PC.
+- **Auto-clips** (off until you switch them on): Counter-Strike 2, Dota 2, Rocket League, League of Legends, Minecraft (Java) and Steam achievements save a clip by themselves. Each one talks to the game on your own PC (`127.0.0.1`) only.
 - **Editor built in**: trim, add text and captions, combine clips into a montage, make GIFs.
-- **Profile and Community, if you want them**: a public profile page with the clips you pin and your own look, and a [Community page](https://echoclip.link/clips) with follows and comments. Nothing is public until you choose it for a clip.
-- **Your storage**: back up to Echo Cloud, Google Drive, MEGA, pCloud, Filen, your own WebDAV / SFTP / S3 server or a NAS.
-- **Sound tracks**: seven tracks - the mix, desktop, game, voice chat, browser, music and your mic each on their own, so you can turn one down afterwards.
-- **Coming from another app?** Imports clips from Medal, Outplayed and SteelSeries Moments with their dates.
-- **No ads, no tracking**: clips stay on your PC unless you connect a cloud or share them. The one automatic connection is the update check: the version, your system type and a few anonymous performance numbers about Echo itself, with no ID and nothing about your files or games. You can turn the numbers off in *Settings → App Settings*. Details: [privacy policy](https://echoclip.link/privacy).
+- **Sound tracks**: the mix, desktop, game, voice chat, browser, music and your mic, each on its own.
+- **Imports** clips from Medal, Outplayed and SteelSeries Moments, with their dates.
 
-## Download
+## What you need next to it
 
-Get the newest version from **https://echoclip.link**. Installed copies update themselves.
+ChipClip downloads nothing, so put these in place yourself:
 
-- Windows 10/11: `Echo-Setup.exe` or the portable zip, both signed with a Certum open-source code-signing certificate. The certificate is still new, so if SmartScreen warns, click *More info → Run anyway*.
-- Linux: `Echo-x86_64.AppImage` (needs `gpu-screen-recorder` and `ffmpeg` from your distribution), a Flatpak, or `Echo-linux-x86_64.tar.gz`. Tested on Fedora / Nobara with KDE (Wayland).
+- **ffmpeg** (needed to record): `ffmpeg.exe` and `ffprobe.exe` go in `%APPDATA%\ChipClip\ffmpeg\`, in a `tools` folder next to `ChipClip.exe`, or anywhere on PATH. Windows builds are at gyan.dev (pick "release essentials").
+- **libmpv-2.dll** (the video player): next to `ChipClip.exe`. Get it from the mpv-dev 7z at github.com/shinchiro/mpv-winbuild-cmake.
+- **Captions (optional)**: whisper.cpp's `whisper-cli` goes in `%APPDATA%\ChipClip\whisper\`, and `ggml-base.bin` (or `ggml-small.bin`) goes in `%APPDATA%\ChipClip\whisper\models\`.
+- **Discord status (optional)**: create your own application at discord.com/developers and put its ID in `CLIENT_ID` in `prototype-native/src/discord.rs`. It talks only to the Discord app on your PC.
+- **Share watermark (optional)**: put your own `watermark.png` or `watermark.apng` in `%APPDATA%\ChipClip\`.
 
-## Build it yourself
+## Build it
 
 **Windows**
 
 ```
-setup.cmd     (once: installs Rust, the MSVC build tools, ffmpeg and libmpv-2.dll, the video player)
-build.cmd     (builds and starts prototype-native\EchoProto.exe)
+setup.cmd     (once: installs Rust, the MSVC build tools, ffmpeg and libmpv-2.dll)
+build.cmd     (builds and starts prototype-native\ChipClip.exe)
 ```
 
 **Linux**
 
 ```
-bash build.sh && ./Echo
+bash build.sh
 ```
 
-`build.sh` installs what it needs on Fedora / Nobara (Rust, mpv-libs and the ALSA, D-Bus, fontconfig and xkbcommon development packages). On Ubuntu see `ci/public-build.yml` (job `linux`) for the exact list. More about the app itself: [prototype-native/README.md](prototype-native/README.md).
-
-Builds you make yourself have version `0.1.0` and never update themselves.
+Building needs the internet for Rust crates, and `setup.cmd` / `build-proto.cmd` offer to download the tools above. Once it is built, ChipClip itself never goes online.
 
 ## Project layout
 
 | Folder | What's in it |
 |---|---|
 | `prototype-native/` | The app: window, library, player, editor, settings (Rust + Slint + libmpv) |
-| `src-tauri/src/` | The recorder, hotkeys and cloud sync (Rust; only the folder's name is left from the old Tauri app) |
-| `cloud/` | Echo Cloud: the server (Cloudflare Worker) and the echoclip.link website |
-| `ci/` | The GitHub Actions build recipes (`public-build.yml` builds every release in this repository) |
-
-## How releases are built
-
-Every file on echoclip.link and every automatic update is built by GitHub Actions in this repository from the code you see here (`.github/workflows/build.yml`). What changed in each version: [CHANGELOG.md](CHANGELOG.md).
-
-## Packaging Echo
-
-Packagers are welcome: if you'd like Echo in your distro's repository (AUR, COPR, a PPA, Nix…), go ahead, and open an issue if you need anything changed on our side. Useful to know:
-
-- Every release on this repository's [Releases page](https://github.com/Resister0/echoclip/releases) has `Echo-x86_64.AppImage` and `Echo-linux-x86_64.tar.gz` (a plain binary). The version number is in `ci/version.txt`.
-- At runtime Echo needs libmpv, `gpu-screen-recorder`, `ffmpeg`/`ffprobe`, `pactl`/`parec` (PulseAudio or PipeWire-Pulse) and `wl-clipboard`; `rclone` is used for cloud backups.
-- The built-in updater only runs inside the AppImage or the Windows installer, so a packaged build never replaces itself.
-- `flatpak/` has a Flatpak manifest for local builds.
+| `src-tauri/src/` | The recorder and hotkeys (Rust; compiled by `prototype-native/echo-core`) |
+| `cloud/` | Upstream Echo's server and website. Not used by ChipClip, kept only as part of the original source |
 
 ## Licence
 
-Echo is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License, version 3 or (at your option) any later version**. See [LICENSE](LICENSE).
+ChipClip is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License, version 3 or (at your option) any later version**. See [LICENSE](LICENSE).
 
-Copyright (C) 2026 Resister0 ([@Resister0](https://github.com/Resister0)).
+Based on Echo, Copyright (C) 2026 Resister0 ([@Resister0](https://github.com/Resister0)). ChipClip's changes are under the same licence.
 
-Echo uses or downloads these tools, each under its own licence: [FFmpeg](https://ffmpeg.org) (GPL), [rclone](https://rclone.org) (MIT), [gpu-screen-recorder](https://git.dec05eba.com/gpu-screen-recorder/about/) (GPL-3.0, Linux), [whisper.cpp](https://github.com/ggerganov/whisper.cpp) (MIT, auto captions), [RNNoise](https://github.com/xiph/rnnoise) (BSD, noise removal), [Slint](https://slint.dev) (GPL-3.0), [mpv](https://mpv.io) (GPL).
-
-## Contact
-
-Bugs and ideas: open an issue here, or email support@echoclip.link.
+ChipClip uses these tools, each under its own licence: [FFmpeg](https://ffmpeg.org) (GPL), [gpu-screen-recorder](https://git.dec05eba.com/gpu-screen-recorder/about/) (GPL-3.0, Linux), [whisper.cpp](https://github.com/ggerganov/whisper.cpp) (MIT, optional captions), [RNNoise](https://github.com/xiph/rnnoise) (BSD, noise removal), [Slint](https://slint.dev) (GPL-3.0) and [mpv](https://mpv.io) (GPL).
