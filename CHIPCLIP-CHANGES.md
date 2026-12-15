@@ -33,12 +33,13 @@ Discord status only writes to the local Discord app's pipe. It is **off** until 
 ## Renamed to ChipClip
 
 - **Every visible "Echo"**: `i18n::tr()` swaps the whole word "Echo" for `APP_NAME` ("ChipClip") after translating, so every language keeps its translations. Toasts, popups and dialogs go through the same `i18n::brand()`. The tray, window title, desktop entries and Linux notifications were renamed directly.
-- **Exe**: `ChipClip.exe`, with ChipClip version info (`build.rs`, `Cargo.toml` `[[bin]]`) and a new icon (`chipclip.ico`, `ui/chipclip-icon.png`, `src-tauri/icons/icon.png`, and the logo in the top bar).
+- **Exe**: `ChipClip.exe`, with ChipClip version info (`build.rs`, `Cargo.toml` `[[bin]]`) and ChipClip's own logo (the camera on a blue-to-purple rounded square), with hand-drawn small sizes so it stays sharp: `ui/logo/logo-<size>.png` (16, 20, 24, 32, 48, 56 hand-drawn; 40, 64, 96, 256 shrunk from the 1080 px original). `chipclip.ico` holds 16-256 and is built into the exe; the tray and the title bar load it at the size Windows draws (`tray.rs`, `titlebar.rs`), the top bar uses `logo-56.png`, the setup screens `logo-64.png` / `logo-96.png`. Also `ui/chipclip-icon.png`, `src-tauri/icons/icon.png` / `icon.ico`, the Linux icon, and every size in `assets/icons/`. Echo's icons and banner were removed from `assets/`.
 - **Its own folders**, so ChipClip and Echo never share or change each other's files:
   - settings: `%APPDATA%\ChipClip`
   - clips: `Videos\ChipClip`
   - replay buffer: `%TEMP%\chipclip_buffer`
   - single-instance lock, autostart entry and temp files are ChipClip's own
+- **Installer files** (only used if you build a Windows installer): `src-tauri/tauri.conf.json` has ChipClip's name, publisher, descriptions and id `app.chipclip.ChipClip`, with the `plugins.updater` block and echoclip.link removed. `src-tauri/windows/installer-notice.txt` is rewritten for ChipClip. `src-tauri/windows/hooks.nsh` also closes a running `ChipClip.exe` and no longer handles rclone.
 - **Echo's logo watermark was removed.** A share watermark now uses your own `watermark.png` / `watermark.apng` in `%APPDATA%\ChipClip\`.
 
 ## Not changed
